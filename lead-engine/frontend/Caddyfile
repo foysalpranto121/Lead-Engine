@@ -1,0 +1,26 @@
+# LE_SITE: the public address, e.g. leads.example.com (Caddy then gets an HTTPS certificate by itself).
+# For a test on one machine it can be ":80" (plain HTTP).
+{$LE_SITE::80} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		root * /srv
+		# hashed file names never change: cache them for a year; the page itself always fresh
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		header /sw.js Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		X-Frame-Options DENY
+		-Server
+	}
+}

@@ -1,0 +1,16 @@
+# secrets and local data: never commit
+backend/.env
+backend/data/
+
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+*.log

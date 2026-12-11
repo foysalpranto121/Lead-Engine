@@ -1,0 +1,39 @@
+# ── Secrets: never commit ──────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ── Legacy n8n exports: workflow CONFIG nodes hold API keys in plaintext ──
+Eduvas_Lead_Engine/workflows/
+Eduvas_Lead_Engine/backup_*/
+
+# ── Local data, databases, backups ─────────────────────────────────
+lead-engine/backend/data/
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Python ─────────────────────────────────────────────────────────
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ── Node / frontend ────────────────────────────────────────────────
+node_modules/
+dist/
+*.tsbuildinfo
+
+# ── Editors / OS ───────────────────────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

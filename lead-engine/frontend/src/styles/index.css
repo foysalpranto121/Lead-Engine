@@ -1,0 +1,236 @@
+@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/anek-bangla";
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+/* short laptop screens (1366x768 and the like): the sign-in page tightens up so the form stays in view */
+@custom-variant short (@media (max-height: 780px));
+
+/*
+ * LEAD ENGINE design tokens. Components use only these names, so light/dark is one class switch.
+ * Canvas: a cool lavender-white with a faint indigo wash; surfaces: white panels with tinted, soft shadows;
+ * one accent (indigo-violet) for actions and the current place; status colours only for meaning.
+ */
+:root {
+  --bg: #f6f6fc;
+  --wash-1: rgb(91 76 240 / 0.075);
+  --wash-2: rgb(139 92 246 / 0.06);
+  --surface: #ffffff;
+  --surface-2: #f4f4fa;
+  --surface-3: #ececf6;
+  --border: #e7e7f1;
+  --border-strong: #d8d8e8;
+  --text: #0f172a;
+  --muted: #5a677d;
+  --primary: #5b4cf0;
+  --primary-hover: #4a3be0;
+  --primary-soft: #efedff;
+  --primary-fg: #ffffff;
+  --accent-2: #8b5cf6;
+  --live: #0891b2;
+  --live-soft: #e2f6fb;
+  --success: #15803d;
+  --success-soft: #e4f6ea;
+  --warning: #b45309;
+  --warning-soft: #fdf2dd;
+  --danger: #dc2626;
+  --danger-soft: #fdeaea;
+  --ring: rgb(91 76 240 / 0.28);
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 30px -16px rgb(76 63 214 / 0.18);
+  --shadow-lg: 0 2px 6px rgb(15 23 42 / 0.05), 0 28px 64px -24px rgb(49 39 160 / 0.32);
+  --btn-shadow: 0 1px 0 rgb(255 255 255 / 0.22) inset, 0 8px 18px -10px rgb(91 76 240 / 0.75);
+  --dot: rgb(91 76 240 / 0.16);
+  /* Charts (checked with the dataviz palette validator against these surfaces). */
+  --series-1: #5b4cf0;
+  --series-2: #f47230;
+  --viz-muted: #9aa1b8;
+  --viz-axis: #cdd1e0;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b0f1e;
+  --wash-1: rgb(111 96 255 / 0.12);
+  --wash-2: rgb(139 92 246 / 0.08);
+  --surface: #121731;
+  --surface-2: #181e3a;
+  --surface-3: #1f2647;
+  --border: #252c4d;
+  --border-strong: #323b63;
+  --text: #e9ebf8;
+  --muted: #98a0bf;
+  --primary: #8f85ff;
+  --primary-hover: #a49cff;
+  --primary-soft: #221f4a;
+  --primary-fg: #0b0f1e;
+  --accent-2: #b08cff;
+  --live: #22d3ee;
+  --live-soft: #0c2b36;
+  --success: #34d399;
+  --success-soft: #0d2a20;
+  --warning: #fbbf24;
+  --warning-soft: #2e230a;
+  --danger: #f87171;
+  --danger-soft: #341416;
+  --ring: rgb(143 133 255 / 0.4);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 14px 36px -18px rgb(0 0 0 / 0.7);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.5), 0 32px 70px -24px rgb(0 0 0 / 0.85);
+  --btn-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 8px 20px -10px rgb(143 133 255 / 0.55);
+  --dot: rgb(160 152 255 / 0.13);
+  --series-1: #8f85ff;
+  --series-2: #e76624;
+  --viz-muted: #4b5378;
+  --viz-axis: #353e66;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-fg: var(--primary-fg);
+  --color-accent-2: var(--accent-2);
+  --color-live: var(--live);
+  --color-live-soft: var(--live-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: "Plus Jakarta Sans Variable", "Anek Bangla Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit Variable", "Anek Bangla Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --shadow-card: var(--shadow);
+  --shadow-lift: var(--shadow-lg);
+  --shadow-btn: var(--btn-shadow);
+  /* radii by role: big panels, tiles inside them, controls */
+  --radius-panel: 1.25rem;
+  --radius-tile: 0.875rem;
+  --radius-control: 0.625rem;
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-viz-muted: var(--viz-muted);
+  --color-viz-axis: var(--viz-axis);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(1100px 520px at 8% -8%, var(--wash-1), transparent 62%),
+      radial-gradient(900px 480px at 100% -4%, var(--wash-2), transparent 60%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  /* Bengali reads better with more line height. */
+  html[lang="bn"] body {
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: var(--primary-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  /* thin, quiet scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+@keyframes le-window {
+  0%,
+  100% {
+    fill: var(--win-off);
+  }
+  40%,
+  70% {
+    fill: var(--live);
+  }
+}
+@keyframes le-lift {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-300px);
+    opacity: 0;
+  }
+}
+/* Agent Tower: a lead riding the lift from Rafi's floor up to Mithila's (--rise is set per building). */
+@keyframes le-packet {
+  0% {
+    transform: translate(-50%, 0);
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, var(--rise, -192px));
+    opacity: 0;
+  }
+}
+@keyframes le-twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Sign-in page: a faint dot grid that fades out around the headline. */
+.auth-dots {
+  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 30%, transparent 78%);
+}

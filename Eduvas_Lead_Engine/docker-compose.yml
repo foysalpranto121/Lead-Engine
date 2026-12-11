@@ -1,0 +1,37 @@
+# Eduvas Lead Engine: n8n + Obscura headless browser + fetcher bridge (Playwright over CDP)
+# Start:  docker compose up -d --build      Stop:  docker compose down
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.49.9
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - TZ=Asia/Dhaka
+      - GENERIC_TIMEZONE=Asia/Dhaka
+    volumes:
+      - n8n_data:/home/node/.n8n        # same data as before: your account, workflows and credentials stay
+
+  obscura:
+    image: h4ckf0r0day/obscura:latest   # open-source headless browser with a Chrome DevTools Protocol server on 9222
+    container_name: obscura
+    restart: unless-stopped
+    environment:
+      # Obscura refuses to start without a CDP token (32+ bytes). The value lives in .env next to this file.
+      - OBSCURA_CDP_TOKEN=${OBSCURA_CDP_TOKEN:?set OBSCURA_CDP_TOKEN in .env (64 hex chars)}
+    # no ports published: only the fetcher inside this network can reach it
+
+  fetcher:
+    build: ./fetcher                    # small Node.js bridge: GET /html?url=... -> rendered HTML via Playwright connectOverCDP
+    container_name: fetcher
+    restart: unless-stopped
+    environment:
+      - CDP_URL=ws://obscura:9222
+      - CDP_TOKEN=${OBSCURA_CDP_TOKEN}  # sent to Obscura as "Authorization: Bearer <token>"
+    depends_on:
+      - obscura
+
+volumes:
+  n8n_data:
+    external: true                      # the volume you already created with "docker run ... -v n8n_data:..."

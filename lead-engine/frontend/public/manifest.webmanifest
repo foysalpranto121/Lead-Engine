@@ -1,0 +1,47 @@
+{
+  "name": "LEAD ENGINE",
+  "short_name": "LEAD ENGINE",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0F1E",
+  "theme_color": "#0A0F1E",
+  "icons": [
+    {
+      "src": "/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "id": "/",
+  "description": "Sales office: AI agents find, score and contact schools; you approve.",
+  "lang": "bn",
+  "scope": "/",
+  "shortcuts": [
+    {
+      "name": "Approvals",
+      "url": "/approvals"
+    },
+    {
+      "name": "Inbox",
+      "url": "/inbox"
+    },
+    {
+      "name": "Calls",
+      "url": "/calls"
+    },
+    {
+      "name": "WhatsApp",
+      "url": "/whatsapp"
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead Engine workflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, explanatory; a map two people can talk over, step by step.
+   IDEA: an office process chart: work moves floor to floor, one desk is always a person.
+   PICTURE: one tall flow figure, seven numbered bands, Z-shaped hand-off between bands, a weekly loop back to the top.
+   COLOUR and TYPE: white ground, ink, Lead Engine indigo for AI agents, teal for free agents, amber for the human step; Plus Jakarta Sans + Hind Siliguri.
+   LAYOUT: title and legend, the figure full width, then the same seven steps in words for the discussion. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1117);--ink:light-dark(#141622,#e9eaf2);--muted:light-dark(#5a677d,#a2a9bb);
+ --band:light-dark(#f6f6fb,#171a24);--band2:light-dark(#fbfbfd,#141720);--card:light-dark(#ffffff,#1e2230);--line:light-dark(#d9dbe6,#30364a);
+ --ai:light-dark(#5b4cf0,#8f85ff);--aiw:light-dark(#efedfe,#262449);--free:light-dark(#0f766e,#3cc1b4);--freew:light-dark(#e6f4f2,#15302e);
+ --hum:light-dark(#b45309,#f0a54a);--humw:light-dark(#fff4e0,#33260f);--dat:light-dark(#475569,#9aa7bb);--datw:light-dark(#eef1f5,#222838);
+ --goal:light-dark(#141622,#e9eaf2);--goalt:light-dark(#ffffff,#141622);--wire:light-dark(#8a93a8,#6b7389)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Plus Jakarta Sans','Hind Siliguri',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.1;margin:0 0 12px;text-wrap:balance;font-weight:800;letter-spacing:-.01em}
+h2{font-size:26px;line-height:1.2;margin:0 0 8px}
+h3{font-size:19px;margin:0}
+.lede{font-size:17px;color:var(--muted);max-width:70ch;margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:22px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:22px;height:14px;border-radius:4px;border:2px solid;display:inline-block}
+.figwrap{overflow-x:auto;padding-bottom:6px}
+figure{margin:0}
+figure svg{display:block;width:100%;min-width:860px;height:auto}
+figcaption{font-size:14px;color:var(--muted);margin-top:10px;max-width:80ch}
+svg text{font-family:'Plus Jakarta Sans','Hind Siliguri',system-ui,sans-serif;fill:var(--ink)}
+.bnd{fill:var(--band);stroke:var(--line)}.bnd.alt{fill:var(--band2)}
+.hn{font-size:21px;font-weight:700}.hs{font-size:14px;fill:var(--muted)}
+.num{fill:var(--ink)}.numt{fill:var(--bg);font-size:16px;font-weight:700}
+.card{fill:var(--card);stroke:var(--line);stroke-width:1.2}
+.nm{font-size:18px;font-weight:700}.rl{font-size:13.5px;fill:var(--muted);font-weight:600}.ds{font-size:14.5px}
+.k-ai{fill:var(--ai)}.k-free{fill:var(--free)}.k-hum{fill:var(--hum)}.k-dat{fill:var(--dat)}
+.t-ai{fill:var(--aiw)}.t-free{fill:var(--freew)}.t-hum{fill:var(--humw)}.t-dat{fill:var(--datw)}
+.tt{font-size:12.5px;font-weight:700}.tt.k-ai{fill:var(--ai)}.tt.k-free{fill:var(--free)}.tt.k-hum{fill:var(--hum)}.tt.k-dat{fill:var(--dat)}
+.hcard{fill:var(--humw);stroke:var(--hum);stroke-width:2}
+.inp{fill:var(--card);stroke:var(--dat);stroke-width:1.4;stroke-dasharray:6 4}
+.pill{fill:var(--card);stroke:var(--line);stroke-width:1.2}.pill.on{fill:var(--ai);stroke:var(--ai)}.pill.on+text{fill:light-dark(#fff,#141622);font-weight:700}
+.pt{font-size:14.5px}
+.goalg rect{fill:var(--goal)}.goalg text{fill:var(--goalt)}
+.w{fill:none;stroke:var(--wire);stroke-width:2}.w.ai{stroke:var(--ai)}.w.hum{stroke:var(--hum)}.w.loop{stroke:var(--ai);stroke-dasharray:7 6}
+.ah{fill:var(--wire)}.ah-ai{fill:var(--ai)}.ah-hum{fill:var(--hum)}
+.lb{font-size:13.5px;font-weight:600;fill:var(--muted)}.lb.ai{fill:var(--ai)}
+.tick{fill:var(--card);stroke:var(--free);stroke-width:3}.tl{stroke:var(--free);stroke-width:3}
+.steps{display:grid;gap:14px}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.step.me{background:var(--humw);border-color:var(--hum)}
+.n{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:19px}
+.step.me .n{background:var(--hum);color:#fff}
+.step p{margin:6px 0 0}.step ul{margin:8px 0 0;padding-left:20px}.step li{margin:3px 0}
+.who{font-weight:700}.ai-c{color:var(--ai)}.free-c{color:var(--free)}
+.meta{font-size:14px;color:var(--muted);margin-top:8px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:16px}
+.rule{padding:18px 20px;border-radius:14px;background:var(--band);border:1px solid var(--line)}
+.rule b{display:block;margin-bottom:4px}
+.order{margin-top:18px;padding:16px 20px;border-radius:14px;border:2px dashed var(--line);font-size:15.5px}
+footer{font-size:13px;color:var(--muted)}
+body.poster .np{display:none}body.poster .figwrap{overflow:visible}body.poster .band{padding:40px}
+@media(max-width:600px){.step{grid-template-columns:1fr}.lede{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <h1>LEAD ENGINE: একটা lead খোঁজা থেকে sale পর্যন্ত, ধাপে ধাপে</h1>
+ <p class="lede">১৮ জন AI agent সাতটা ধাপে কাজ ভাগ করে নেয়। চার নম্বর ধাপটা সবসময় মানুষের: আপনি approve না করলে কোনো lead-এর কাছে কোনো message যায় না।</p>
+ <div class="legend" aria-label="রঙের মানে">
+  <span><i class="sw" style="background:var(--aiw);border-color:var(--ai)"></i>AI ব্যবহার করে (খরচ আছে)</span>
+  <span><i class="sw" style="background:var(--freew);border-color:var(--free)"></i>AI ছাড়া কাজ</span>
+  <span><i class="sw" style="background:var(--humw);border-color:var(--hum)"></i>মানুষের সিদ্ধান্ত</span>
+  <span><i class="sw" style="background:var(--card);border-color:var(--dat);border-style:dashed"></i>বাইরে থেকে আসা তথ্য</span>
+  <span><i class="sw" style="background:var(--ai);border-color:var(--ai);border-radius:9px"></i>পরের ধাপে যায়</span>
+ </div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <div class="figwrap"><figure>
+  <svg id="flow" viewBox="0 0 1460 2440" role="img" aria-label="Lead Engine-এর সাত ধাপের কাজের ধারা: খোঁজা, যাচাই, লেখা, মানুষের approval, পাঠানো, উত্তর সামলানো, আর সাপ্তাহিক শেখা যা আবার প্রথম ধাপে ফেরে"></svg>
+  <figcaption class="np">উপর থেকে নিচে পড়ুন। প্রতিটা ধাপ শেষ হলে বাম দিকের দাগ ধরে পরের ধাপে যায়। ডান পাশের ভাঙা দাগ দেখায়: প্রতি সপ্তাহের শেখা আবার প্রথম ধাপের খোঁজকে ভালো করে।</figcaption>
+ </figure></div>
+</div></section>
+
+<section class="band np" style="background:var(--band)"><div class="wrap">
+ <h2>সাতটা ধাপ, কথায়</h2>
+ <p class="lede" style="margin-bottom:20px">আলোচনার সময় ছবির পাশাপাশি এটা ধরে এগোন। বন্ধনীতে লেখা আছে agent কতক্ষণ পরপর চলে (Live থাকলে)।</p>
+ <div class="steps" id="steps"></div>
+
+ <h2 style="margin-top:44px">যে নিয়মগুলো সবসময় খাটে</h2>
+ <div class="rules">
+  <div class="rule"><b>মানুষ ছাড়া কিছু যায় না</b>প্রতিটা প্রথম email Approvals-এ আসে। Follow-up-ও আসে, যদি না নিয়মে "approval ছাড়া follow-up" চালু করা থাকে।</div>
+  <div class="rule"><b>ঠান্ডা lead-কে WhatsApp নয়</b>প্রথম যোগাযোগ email বা call-এ। WhatsApp শুধু তাদের, যারা আগ্রহ দেখিয়েছে, call-এ চেয়েছে, বা form দিয়ে নিজে এসেছে। কোম্পানির নম্বর block হওয়ার ঝুঁকি কমে।</div>
+  <div class="rule"><b>যোগাযোগ-নিষেধ তালিকা</b>কেউ "আর পাঠাবেন না" বললে তার email আর নম্বর নিজে থেকে তালিকায় যায়, অপেক্ষায় থাকা message বাতিল হয়।</div>
+  <div class="rule"><b>খরচের সীমা</b>AI-এর দৈনিক budget (শুরুতে $1), Apify-এর মাসিক budget। সীমা শেষ হলে agent থেমে যায়, Sentinel জানায়।</div>
+  <div class="rule"><b>তিনটা Mode</b>Off: চলে না। মহড়া: কী করত আর কত খরচ হতো শুধু দেখায়। Live: নিজের সময়মতো চলে। নতুন agent আগে মহড়ায়, তারপর ছোট batch-এ একবার, তারপর Live।</div>
+  <div class="rule"><b>Kill switch</b>Agent Tower-এর উপরে "সব agent থামান"। চাপলে কোনো agent আর আসল কাজ করে না।</div>
+ </div>
+ <div class="order"><b>হাতে একবার পুরো ধারা চালাতে:</b> Rafi → Tanvir → Mithila → Kabir → Araf → Rumi → Kabir (ঠিকানা যাচাই) → Approvals-এ আপনি → Imran। প্রতিটা agent-এর ঘরে "এখনই আসল কাজ চালান"।</div>
+</div></section>
+<footer class="band np"><div class="wrap">Lead Engine-এর AGENT-LIST.md আর GUIDE.md থেকে বানানো, ডিসেম্বর ২০২৬। কিছু agent-এর নাম Company page থেকে বদলানো: Araf (আগে Sadia), Rohan (Rakib), Orin (Farhan), Pranto (Maya)।</div></footer>
+
+<script>
+{
+const svg=document.getElementById('flow');
+if(location.hash.startsWith('#poster')){document.body.classList.add('poster');document.documentElement.dataset.theme=location.hash==='#poster-dark'?'dark':'light';}
+const BN='০১২৩৪৫৬৭৮৯';const bn=n=>String(n).replace(/\d/g,d=>BN[d]);
+let o='<defs>'+['','-ai','-hum'].map(s=>`<marker id="a${s}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah${s}"/></marker>`).join('')+'</defs>';
+const t=(x,y,s,c,a='')=>`<text x="${x}" y="${y}" class="${c}" ${a}>${s}</text>`;
+const wire=(d,c='',end=true)=>`<path d="${d}" class="w ${c}" ${end?`marker-end="url(#a${c==='ai'||c==='loop'?'-ai':c==='hum'?'-hum':''})"`:''}/>`;
+const tag=(x,y,s,k)=>`<g class="tag" data-r="${x}"><rect y="${y}" height="24" rx="12" class="t-${k}"/>${t(x,y+16.5,s,'tt k-'+k,'text-anchor="end"')}</g>`;
+function box(x,y,w,h,nm,rl,ds,tg,k){
+ let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" class="card"/><rect x="${x}" y="${y+14}" width="5" height="${h-28}" rx="2" class="k-${k}"/>`;
+ s+=t(x+18,y+34,nm,'nm')+t(x+18,y+54,rl,'rl')+ds.map((d,i)=>t(x+18,y+78+i*20,d,'ds')).join('');
+ return s+tag(x+w-12,y+16,tg,k);
+}
+function mini(x,y,w,nm,rl,d,tg,k,input){
+ let s=`<rect x="${x}" y="${y}" width="${w}" height="62" rx="12" class="${input?'inp':'card'}"/>`+(input?'':`<rect x="${x}" y="${y+10}" width="5" height="42" rx="2" class="k-${k}"/>`);
+ return s+`<text x="${x+18}" y="${y+26}"><tspan class="nm" style="font-size:17px">${nm}</tspan><tspan class="rl" dx="8">${rl}</tspan></text>`+t(x+18,y+49,d,'ds')+tag(x+w-12,y+9,tg,k);
+}
+const pill=(x,y,w,s,on)=>`<rect x="${x}" y="${y}" width="${w}" height="38" rx="19" class="pill${on?' on':''}"/>`+t(x+18,y+24.5,s,'pt');
+function band(n,y,h,title,sub,alt){
+ return `<rect x="40" y="${y}" width="1360" height="${h}" rx="20" class="bnd${alt?' alt':''}"/><circle cx="82" cy="${y+40}" r="19" class="num"/>`+t(82,y+46,bn(n),'numt','text-anchor="middle"')+t(114,y+47,title,'hn')+t(114,y+70,sub,'hs');
+}
+const hop=(x,y1,gy,ty)=>wire(`M${x},${y1} V${gy} H18 V${ty} H62`);
+
+/* 1 */
+o+=band(1,20,310,'নতুন lead খোঁজা','কোথায় খুঁজবে ঠিক হয়, তারপর তিন পথে নতুন প্রতিষ্ঠান আসে');
+o+=box(64,138,250,124,'Nadia','Search Strategist',['পরের বার কোন জেলায়,','কোন শব্দে খুঁজবে,','তার প্রস্তাব দেয়'],'AI ছাড়া','free');
+o+=mini(400,104,380,'Rafi','Lead Scout','বাংলাদেশ: Google Maps, Facebook, bdjobs','Apify','free');
+o+=mini(400,176,380,'Zara','Global Scout','বিদেশ: যেকোনো দেশ, Google Places','Places','free');
+o+=mini(400,248,380,'Website form','eduvas.com','আগ্রহী মানুষ নিজেই form পূরণ করে','বাইরে থেকে','dat',1);
+o+=wire('M314,200 H356 V135 H398')+wire('M356,200 V207 H398');
+o+=wire('M780,135 H830 V279 H780','',false)+wire('M830,207 H878');
+o+=box(880,155,260,104,'নতুন lead','Stage: New',['আগে পাওয়া প্রতিষ্ঠান','নিজে থেকে বাদ যায়'],'তথ্য','dat');
+o+=hop(1010,259,345,512);
+
+/* 2 */
+o+=band(2,360,290,'যাচাই আর বাছাই','প্রতিটা lead-এর তথ্য জোগাড় হয়, তারপর AI ঠিক করে কে এগোবে',1);
+o+=box(64,460,250,104,'Tanvir','Investigator',['website পড়ে email, phone,','প্রধান ব্যক্তি, Facebook আনে'],'AI ছাড়া','free');
+o+=wire('M314,512 H398');
+o+=box(400,460,250,104,'Mithila','Qualifier',['AI দিয়ে ১০০-তে score দেয়,','কোন product মানাবে বাছে'],'AI','ai');
+o+=wire('M650,512 H700','',false)+[463,511,559,607].map(y=>wire(`M700,512 V${y} H738`)).join('');
+o+=pill(740,444,300,'Qualified → এগিয়ে যায়',1)+pill(740,492,300,'Nurture → পরে আবার দেখা')+pill(740,540,300,'Needs check → মানুষ দেখবে')+pill(740,588,300,'Cold → এখানেই শেষ');
+o+=wire('M1040,463 H1108','ai');
+o+=box(1110,436,266,104,'Kabir','Enricher',['যা বাকি তা খোঁজে: email,','phone, প্রধান ব্যক্তির নাম'],'Hunter','free');
+o+=hop(1243,540,665,816);
+
+/* 3 */
+o+=band(3,680,270,'Message লেখা আর মান যাচাই','পাঠানোর আগে লেখা তৈরি, নম্বর দেওয়া, সাজানো আর আইন মিলিয়ে দেখা');
+const b3=[['Araf','Copywriter',['email আর WhatsApp-এর','লেখা তৈরি করে'],'AI','ai'],['Rumi','Quality Reviewer',['প্রতিটা email draft-কে','১০০-তে নম্বর দেয়'],'AI','ai'],['Tania','Email Stylist',['company-র style-এ','সাজানো HTML email'],'AI','ai'],['Laila','Compliance',['বিদেশে গেলে সেই দেশের','আইন মানছে কিনা দেখে'],'AI ছাড়া','free'],['Kabir','Address check',['email ঠিকানা আসল','কিনা যাচাই করে'],'Hunter','free']];
+b3.forEach((b,i)=>{const x=64+i*268;o+=box(x,764,232,104,...b);if(i)o+=wire(`M${x-36},816 H${x-2}`);});
+o+=wire('M448,868 V906 H180 V870','ai')+t(314,928,'নম্বর কম হলে আবার লেখা','lb ai','text-anchor="middle"');
+o+=hop(1252,868,965,1124);
+
+/* 4 */
+o+=band(4,980,265,'আপনার অনুমোদন','এখানে AI থামে, মানুষ সিদ্ধান্ত নেয়');
+o+=`<rect x="64" y="1064" width="700" height="120" rx="16" class="hcard"/>`+t(88,1102,'আপনি বা টিম · Approvals','nm')+t(88,1132,'প্রতিটা message পড়েন, দরকার হলে বদলান,','ds')+t(88,1154,'তারপর সিদ্ধান্ত নেন। Approve ছাড়া কিছুই যায় না।','ds')+tag(752,1078,'মানুষ','hum');
+o+=wire('M764,1124 H800','hum',false)+[1063,1109,1155,1201].map(y=>wire(`M800,1124 V${y} H838`,'hum')).join('');
+o+=pill(840,1044,380,'Approve → পাঠানোর লাইনে',1)+pill(840,1090,380,'নিজে বদলে Approve → পাঠানোর লাইনে')+pill(840,1136,380,'আবার লেখো → Araf নতুন করে লেখে')+pill(840,1182,380,'বাদ → এই message যাবে না');
+o+=wire('M1220,1063 H1300 V1260 H18 V1431 H62');
+
+/* 5 */
+o+=band(5,1275,320,'পাঠানো আর follow-up','নিয়ম মেনে email যায়, তারপর দিন ধরে ধরে পরের যোগাযোগ',1);
+o+=box(64,1369,290,164,'Imran','Dispatcher',['Approve করা email পাঠায়।','নিয়ম: অফিস সময়ে, দিনের','সীমার মধ্যে, নতুন mailbox-এ','ধীরে বাড়িয়ে (warm-up)'],'Gmail / Brevo','free');
+o+=wire('M354,1410 H418');
+const days=[['দিন ০','প্রথম email'],['দিন ২','call list-এ নাম'],['দিন ৫','follow-up ১'],['দিন ১০','follow-up ২']];
+o+=`<line x1="440" y1="1410" x2="1290" y2="1410" class="tl"/>`;
+days.forEach((d,i)=>{const x=460+i*270;o+=`<circle cx="${x}" cy="1410" r="9" class="tick"/>`+t(x,1390,d[0],'nm','text-anchor="middle" style="font-size:15px"')+t(x,1438,d[1],'ds','text-anchor="middle"');});
+o+=wire('M730,1448 V1474');
+o+=box(612,1476,250,110,'Rohan','Call Coordinator',['রোজ সকালে call list,','call-এর ফল lead-এ লেখে'],'AI ছাড়া','free');
+o+=box(940,1476,250,110,'Arif','Sales Guide',['call-এর playbook: কী বলবেন,','আপত্তি এলে কী উত্তর'],'AI','ai');
+o+=wire('M940,1525 H864')+t(902,1515,'script','lb','text-anchor="middle"');
+o+=t(1290,1484,'উত্তর এলে','lb','text-anchor="end"')+t(1290,1502,'follow-up থামে','lb','text-anchor="end"');
+o+=wire('M1290,1410 H1370 V1610 H18 V1756 H62');
+o+=t(1356,1560,'lead উত্তর দেয়','lb','text-anchor="end"');
+
+/* 6 */
+o+=band(6,1625,310,'উত্তর সামলানো','lead-এর উত্তর পড়ে ভাগ করা, আর আগ্রহী হলে সাথে সাথে মানুষের হাতে');
+o+=mini(64,1725,240,'Lead-এর উত্তর','','email, WhatsApp বা call','বাইরে থেকে','dat',1);
+o+=wire('M304,1756 H358');
+o+=box(360,1704,260,104,'Nusrat','Inbox Manager',['উত্তরের ধরন ঠিক করে,','জবাবের খসড়া লেখে'],'AI','ai');
+o+=wire('M620,1756 H660','',false)+[1715,1761,1807,1853,1899].map(y=>wire(`M660,1756 V${y} H698`)).join('');
+o+=pill(700,1696,420,'আগ্রহী → সাথে সাথে alert, WhatsApp, call',1)+pill(700,1742,420,'প্রশ্ন → Nusrat-এর জবাব দেখে পাঠান')+pill(700,1788,420,'এখন না → Nurture, পরে আবার')+pill(700,1834,420,'আগ্রহী নয় → বন্ধ')+pill(700,1880,420,'আর পাঠাবেন না → যোগাযোগ-নিষেধ তালিকা');
+o+=wire('M1120,1715 H1168','ai');
+o+=`<g class="goalg"><rect x="1170" y="1680" width="206" height="96" rx="16"/>`+t(1192,1716,'Demo / Sale','nm')+t(1192,1742,'মানুষ call করে,','ds')+t(1192,1762,'demo ঠিক করে','ds')+'</g>';
+o+=hop(1273,1776,1950,2116);
+
+/* 7 */
+o+=band(7,1965,220,'শেখা আর উন্নতি','প্রতি সপ্তাহে দেখা হয় কী কাজ করছে, আর সেই শেখা ফেরে ধাপ ১-এ',1);
+o+=box(64,2064,310,104,'Orin','Insights Analyst',['সপ্তাহের report: কোন খোঁজ','আর কোন email কাজ করছে'],'AI','ai');
+o+=wire('M374,2116 H438');
+o+=pill(440,2097,440,'Nadia পরের খোঁজ ঠিক করে → আবার ধাপ ১',1);
+o+=wire('M880,2116 H1424 V8 H28 V200 H62','loop');
+o+=t(1446,1140,'প্রতি সপ্তাহে আবার','lb ai','text-anchor="middle" transform="rotate(-90 1446 1140)"');
+
+/* always on */
+o+=`<rect x="40" y="2205" width="1360" height="220" rx="20" class="bnd" style="stroke-dasharray:8 6"/>`+t(64,2250,'সবসময় চালু: পাহারা আর সাহায্য','hn')+t(64,2274,'এরা কোনো একটা ধাপে নয়, পুরো অফিসের পাশে থাকে','hs');
+const ao=[['Sentinel','Ops Guard',['ঘণ্টায় একবার health, খরচ,','আটকে থাকা কাজ দেখে; Telegram'],'AI ছাড়া','free'],['Pranto','Chief of Staff',['Penthouse-এ আপনার সাথে chat,','সকালের briefing'],'AI','ai'],['Sumon','Data Cleaner',['রোজ নাম, phone গোছায়,','duplicate মেলানোর প্রস্তাব'],'AI ছাড়া','free'],['Kill switch','আপনার হাতে',['এক চাপে সব agent থামে।','Mode: Off, মহড়া, Live'],'মানুষ','hum']];
+ao.forEach((b,i)=>{o+=box(64+i*330,2304,305,104,...b);});
+svg.innerHTML=o;
+const fit=()=>svg.querySelectorAll('.tag').forEach(g=>{const tx=g.querySelector('text'),r=g.querySelector('rect'),w=tx.getComputedTextLength()+22,R=+g.dataset.r+10;r.setAttribute('x',R-w);r.setAttribute('width',w);});
+fit();if(document.fonts)document.fonts.ready.then(fit);
+
+const steps=[
+ ['নতুন lead খোঁজা',`<span class="who free-c">Nadia</span> প্রস্তাব দেয় পরের বার কোন জেলায়, কোন শব্দে খুঁজতে হবে; আপনি approve করলে সেটা Sources-এ যোগ হয়। <span class="who free-c">Rafi</span> বাংলাদেশে Google Maps, Facebook page আর bdjobs থেকে নতুন প্রতিষ্ঠান খোঁজে, <span class="who free-c">Zara</span> খোঁজে বিদেশে। eduvas.com-এর form থেকেও lead সরাসরি আসে। আগে পাওয়া প্রতিষ্ঠান নিজে থেকে বাদ যায়।`,'Nadia রোজ একবার · Rafi, Zara ৬ ঘণ্টা পরপর · খরচ: Apify/Google Places, মাসিক budget মেনে'],
+ ['যাচাই আর বাছাই',`<span class="who free-c">Tanvir</span> প্রতিটা নতুন lead-এর website পড়ে email, phone, প্রধান ব্যক্তি আর Facebook বের করে। <span class="who ai-c">Mithila</span> AI দিয়ে ১০০-তে score দেয়, কোন product মানাবে বাছে, আর lead-কে চার ভাগে রাখে:<ul><li><b>Qualified</b>: পরের ধাপে যায়</li><li><b>Nurture</b>: এখন না, পরে আবার দেখা হবে</li><li><b>Needs check</b>: একটা জিনিস বাকি, মানুষ দেখবে</li><li><b>Cold</b>: এখানেই শেষ</li></ul>Qualified হলে <span class="who free-c">Kabir</span> যা বাকি তা খোঁজে: email, phone, প্রধান ব্যক্তির নাম।`,'Tanvir, Mithila ৩০ মিনিট পরপর · Kabir ২ ঘণ্টা পরপর · খরচ: AI আর Hunter'],
+ ['Message লেখা আর মান যাচাই',`<span class="who ai-c">Araf</span> email আর WhatsApp-এর লেখা তৈরি করে। <span class="who ai-c">Rumi</span> প্রতিটা email ১০০-তে নম্বর দেয়; নম্বর কম হলে Araf আবার লেখে। <span class="who ai-c">Tania</span> কোম্পানির নিজের style-এ সাজানো HTML email বানায় (plain রাখাও যায়)। <span class="who free-c">Laila</span> দেখে বিদেশে যাওয়া email সেই দেশের আইন (GDPR, CAN-SPAM) মানছে কিনা; না মানলে আটকে রাখে। শেষে <span class="who free-c">Kabir</span> email ঠিকানা আসল কিনা যাচাই করে; ভুল ঠিকানায় কিছু যায় না।`,'সবাই ৩০ মিনিট পরপর · ঠান্ডা lead-এর WhatsApp লেখা আটকে থাকে, আগ্রহ দেখালে তবে খোলে'],
+ ['আপনার অনুমোদন',`Approvals page-এ বাম দিকে অপেক্ষার তালিকা (ভালো lead আগে), ডানে message। আপনি পড়েন, দরকার হলে বিষয় আর লেখা বদলান, তারপর চারটার একটা: <b>Approve</b> (A), <b>বদলে Approve</b>, <b>আবার লেখো</b> (R, কী বদলাতে হবে লিখে দিন, Araf নতুন করে লেখে), বা <b>বাদ</b> (S)। লাল বিন্দু মানে লেখায় এখনো কোনো সমস্যা ধরা পড়েছে।`,'মানুষের কাজ · কেউ approve না করলে কিছুই যায় না','me'],
+ ['পাঠানো আর follow-up',`<span class="who free-c">Imran</span> approve করা email পাঠায়, তবে শুধু: lead-এর দেশের অফিস সময়ে (বাংলাদেশে ৯টা থেকে ৬টা, শুক্রবার বাদ), দিনের সীমার মধ্যে, নতুন mailbox হলে ধীরে বাড়িয়ে (warm-up), আর যোগাযোগ-নিষেধ তালিকা বাদ দিয়ে। তারপর ধারা: <b>দিন ০</b> প্রথম email → <b>দিন ২</b> call list → <b>দিন ৫</b> follow-up ১ → <b>দিন ১০</b> follow-up ২। <span class="who free-c">Rohan</span> রোজ সকালে call list বানায় আর call-এর ফল lead-এ লেখে; <span class="who ai-c">Arif</span> প্রতিটা lead-এর playbook লেখে: কী দিয়ে শুরু করবেন, আপত্তি এলে কী বলবেন।`,'Imran ১৫ মিনিট পরপর · Rohan রোজ · Arif ঘণ্টায় একবার · lead উত্তর দিলে follow-up থামে'],
+ ['উত্তর সামলানো',`Email-এর উত্তর Inbox-এ নিজে আসে; WhatsApp বা ফোনে পাওয়া উত্তর হাতে paste করা হয়। <span class="who ai-c">Nusrat</span> ধরন ঠিক করে আর জবাবের খসড়া লেখে:<ul><li><b>আগ্রহী</b>: সাথে সাথে alert; এবার WhatsApp খোলে, call আর demo</li><li><b>প্রশ্ন</b>: Nusrat-এর জবাব দেখে পাঠান</li><li><b>এখন না</b>: Nurture-এ, পরে আবার</li><li><b>আগ্রহী নয়</b>: বন্ধ</li><li><b>আর পাঠাবেন না</b>: যোগাযোগ-নিষেধ তালিকায়</li></ul>ধরন ভুল হলে মানুষ বদলে দেয়, lead-ও সাথে বদলায়।`,'Nusrat ১৫ মিনিট পরপর · শেষ লক্ষ্য: মানুষের call, demo, sale'],
+ ['শেখা আর উন্নতি',`<span class="who ai-c">Orin</span> সপ্তাহে একবার report দেয়: কোন খোঁজ ভালো lead দিচ্ছে, কোন email-এ উত্তর আসছে, কী বদলানো দরকার। Nadia সেই শেখা ধরে পরের সপ্তাহের খোঁজের প্রস্তাব দেয়, আর ধারা আবার ধাপ ১ থেকে শুরু হয়। পাশে সবসময় চালু: <span class="who free-c">Sentinel</span> (ঘণ্টায় health আর খরচ দেখে, সমস্যায় Telegram), <span class="who ai-c">Pranto</span> (Penthouse-এ chat, সকালের briefing), <span class="who free-c">Sumon</span> (রোজ তথ্য গোছায়, duplicate মেলানোর প্রস্তাব)।`,'Orin সপ্তাহে একবার · Sentinel ঘণ্টায় · Pranto, Sumon রোজ']
+];
+document.getElementById('steps').innerHTML=steps.map((s,i)=>`<article class="step${s[3]?' me':''}"><div class="n">${bn(i+1)}</div><div><h3>${s[0]}</h3><p>${s[1]}</p><div class="meta">${s[2]}</div></div></article>`).join('');
+}
+</script>
+</body>
+</html>
